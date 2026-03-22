@@ -1,0 +1,39 @@
+.list {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.item {
+  background: rgba(255, 255, 255, 0.7);
+  border: 1.5px dashed var(--pink-200);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.header {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 6px;
+}
+
+.date {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+}
+
+.title {
+  font-family: var(--font-handwritten);
+  font-size: 16px;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.content {
+  font-size: 13px;
+  color: var(--text-primary);
+  line-height: 1.6;
+  font-family: var(--font-body);
+}

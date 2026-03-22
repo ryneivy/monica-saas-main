@@ -1,0 +1,7 @@
+services:
+  monica:
+    build: .
+    network_mode: host
+    volumes:
+      - /opt/monica-data:/data
+    restart: unless-stopped

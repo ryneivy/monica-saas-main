@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monica - 管理面板</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#faf5ff',
+                            100: '#f3e8ff',
+                            200: '#e9d5ff',
+                            300: '#d8b4fe',
+                            400: '#c084fc',
+                            500: '#a855f7',
+                            600: '#9333ea',
+                            700: '#7e22ce',
+                            800: '#6b21a8',
+                            900: '#581c87',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', sans-serif; }
+        .fade-in { animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <!-- Login View -->
+    <div id="login-view" class="min-h-screen flex items-center justify-center">
+        <div class="w-80 text-center fade-in">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center shadow-lg">
+                <span class="text-2xl font-semibold text-white">M</span>
+            </div>
+            <h1 class="text-lg font-semibold text-gray-800 mb-1">Monica 管理面板</h1>
+            <p class="text-sm text-gray-400 mb-6">请输入管理员密码</p>
+            <div class="bg-white rounded-xl p-3 mb-3 border border-gray-200 shadow-sm">
+                <input id="admin-pwd" type="password" maxlength="64"
+                       class="w-full text-center text-base text-gray-800 bg-transparent outline-none"
+                       placeholder="管理员密码">
+            </div>
+            <p id="login-error" class="text-red-500 text-sm mb-3 hidden"></p>
+            <button id="login-btn" onclick="doAdminLogin()"
+                    class="w-full bg-brand-600 hover:bg-brand-700 text-white rounded-xl py-2.5 text-sm font-medium shadow transition-colors">
+                登录
+            </button>
+        </div>
+    </div>
+
+    <!-- Dashboard View -->
+    <div id="dashboard-view" class="hidden">
+        <!-- Top Bar -->
+        <div class="bg-white border-b border-gray-200 shadow-sm">
+            <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center">
+                        <span class="text-sm font-semibold text-white">M</span>
+                    </div>
+                    <h1 class="text-base font-semibold text-gray-800">Monica 管理面板</h1>
+                </div>
+                <button onclick="doLogout()" class="text-sm text-gray-400 hover:text-gray-600 transition-colors">退出登录</button>
+            </div>
+        </div>
+
+        <div class="max-w-5xl mx-auto px-4 py-6 space-y-6">
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 fade-in">
+                <div class="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
+                    <p class="text-sm text-gray-400 mb-1">总用户数</p>
+                    <p id="stat-total" class="text-3xl font-bold text-gray-800">-</p>
+                </div>
+                <div class="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
+                    <p class="text-sm text-gray-400 mb-1">今日活跃</p>
+                    <p id="stat-active" class="text-3xl font-bold text-brand-600">-</p>
+                </div>
+                <div class="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
+                    <p class="text-sm text-gray-400 mb-1">今日消息量</p>
+                    <p id="stat-messages" class="text-3xl font-bold text-brand-500">-</p>
+                </div>
+            </div>
+
+            <!-- Send Notification Section -->
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm fade-in">
+                <div class="px-5 py-4 border-b border-gray-100">
+                    <h2 class="text-base font-semibold text-gray-800">发送通知</h2>
+                    <p class="text-xs text-gray-400 mt-0.5">通知将实时推送给所有在线用户，并保存到通知列表</p>
+                </div>
+                <div class="px-5 py-4 space-y-3">
+                    <input id="notify-title" type="text" maxlength="100" placeholder="通知标题"
+                           class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg outline-none focus:border-brand-400 transition-colors">
+                    <textarea id="notify-content" maxlength="500" placeholder="通知内容" rows="3"
+                              class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-lg outline-none focus:border-brand-400 transition-colors resize-none"></textarea>
+                    <div class="flex items-center justify-between">
+                        <p id="notify-result" class="text-sm hidden"></p>
+                        <button id="notify-btn" onclick="sendNotify()"
+                                class="ml-auto px-5 py-2 text-sm bg-brand-600 hover:bg-brand-700 text-white rounded-lg transition-colors font-medium">
+                            发送通知
+                        </button>
+                    </div>
+                </div>
+                <!-- Existing notifications list -->
+                <div class="border-t border-gray-100">
+                    <div class="px-5 py-3 bg-gray-50 text-xs text-gray-400 font-medium">已发送的通知</div>
+                    <div id="notify-list" class="divide-y divide-gray-50">
+                        <div class="px-5 py-4 text-center text-gray-300 text-sm">加载中...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Invite Codes Section -->
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm fade-in">
+                <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between flex-wrap gap-3">
+                    <h2 class="text-base font-semibold text-gray-800">邀请码管理</h2>
+                    <div class="flex items-center gap-2">
+                        <input id="code-count" type="number" min="1" max="100" value="5"
+                               class="w-20 px-3 py-1.5 text-sm border border-gray-200 rounded-lg outline-none focus:border-brand-400 transition-colors">
+                        <button onclick="generateCodes()"
+                                class="px-4 py-1.5 text-sm bg-brand-600 hover:bg-brand-700 text-white rounded-lg transition-colors font-medium">
+                            批量生成
+                        </button>
+                    </div>
+                </div>
+                <!-- Generated codes popup -->
+                <div id="generated-codes" class="hidden px-5 py-3 bg-brand-50 border-b border-brand-100">
+                    <div class="flex items-center justify-between mb-2">
+                        <p class="text-sm font-medium text-brand-700">新生成的邀请码</p>
+                        <div class="flex gap-2">
+                            <button onclick="copyAllCodes()" class="text-xs text-brand-600 hover:text-brand-800 underline">复制全部</button>
+                            <button onclick="closeGenerated()" class="text-xs text-gray-400 hover:text-gray-600">关闭</button>
+                        </div>
+                    </div>
+                    <div id="generated-list" class="text-sm font-mono text-brand-800 bg-white rounded-lg p-3 border border-brand-200 max-h-40 overflow-y-auto whitespace-pre-line select-all"></div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="bg-gray-50 text-gray-500 text-left">
+                                <th class="px-5 py-2.5 font-medium">邀请码</th>
+                                <th class="px-5 py-2.5 font-medium">状态</th>
+                                <th class="px-5 py-2.5 font-medium">创建者</th>
+                                <th class="px-5 py-2.5 font-medium">使用者</th>
+                                <th class="px-5 py-2.5 font-medium">创建时间</th>
+                            </tr>
+                        </thead>
+                        <tbody id="codes-tbody" class="divide-y divide-gray-50">
+                            <tr><td colspan="5" class="px-5 py-8 text-center text-gray-300">加载中...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Users Section -->
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm fade-in">
+                <div class="px-5 py-4 border-b border-gray-100">
+                    <h2 class="text-base font-semibold text-gray-800">用户管理</h2>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="bg-gray-50 text-gray-500 text-left">
+                                <th class="px-5 py-2.5 font-medium">ID</th>
+                                <th class="px-5 py-2.5 font-medium">邀请码</th>
+                                <th class="px-5 py-2.5 font-medium">注册时间</th>
+                                <th class="px-5 py-2.5 font-medium">最后活跃</th>
+                                <th class="px-5 py-2.5 font-medium">自定义Key</th>
+                                <th class="px-5 py-2.5 font-medium">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-tbody" class="divide-y divide-gray-50">
+                            <tr><td colspan="6" class="px-5 py-8 text-center text-gray-300">加载中...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ── Base path (auto-detect from current URL) ──
+        const BASE = window.location.pathname.replace(/\/$/, '');
+
+        // ── State ──
+        let generatedCodes = [];
+
+        // ── Init ──
+        checkAuth();
+
+        // ── Auth ──
+        function checkAuth() {
+            fetch(`${BASE}/api/stats`).then(res => {
+                if (res.ok) {
+                    showDashboard();
+                } else {
+                    showLogin();
+                }
+            }).catch(() => showLogin());
+        }
+
+        function showLogin() {
+            document.getElementById('login-view').classList.remove('hidden');
+            document.getElementById('dashboard-view').classList.add('hidden');
+            document.getElementById('admin-pwd').focus();
+        }
+
+        function showDashboard() {
+            document.getElementById('login-view').classList.add('hidden');
+            document.getElementById('dashboard-view').classList.remove('hidden');
+            loadAll();
+        }
+
+        document.getElementById('admin-pwd').addEventListener('keydown', e => {
+            if (e.key === 'Enter') doAdminLogin();
+        });
+
+        async function doAdminLogin() {
+            const pwd = document.getElementById('admin-pwd').value.trim();
+            if (!pwd) return;
+            const btn = document.getElementById('login-btn');
+            const errEl = document.getElementById('login-error');
+            btn.disabled = true;
+            btn.textContent = '验证中...';
+            errEl.classList.add('hidden');
+            try {
+                const res = await fetch(`${BASE}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: pwd }),
+                });
+                if (res.ok) {
+                    showDashboard();
+                } else {
+                    const data = await res.json();
+                    errEl.textContent = data.error || '密码错误';
+                    errEl.classList.remove('hidden');
+                }
+            } catch {
+                errEl.textContent = '网络错误，请重试';
+                errEl.classList.remove('hidden');
+            }
+            btn.disabled = false;
+            btn.textContent = '登录';
+        }
+
+        function doLogout() {
+            document.cookie = 'monica_admin=; Max-Age=0; path=/';
+            showLogin();
+        }
+
+        // ── Data Loading ──
+        async function loadAll() {
+            await Promise.all([loadStats(), loadCodes(), loadUsers(), loadNotifications()]);
+        }
+
+        async function loadStats() {
+            try {
+                const res = await fetch(`${BASE}/api/stats`);
+                if (res.ok) {
+                    const data = await res.json();
+                    document.getElementById('stat-total').textContent = data.total_users;
+                    document.getElementById('stat-active').textContent = data.active_today;
+                    document.getElementById('stat-messages').textContent = data.messages_today;
+                } else if (res.status === 403) {
+                    showLogin();
+                }
+            } catch {}
+        }
+
+        async function loadCodes() {
+            try {
+                const res = await fetch(`${BASE}/api/codes`);
+                if (!res.ok) return;
+                const codes = await res.json();
+                const tbody = document.getElementById('codes-tbody');
+                if (codes.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="px-5 py-8 text-center text-gray-300">暂无邀请码</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = codes.map(c => `
+                    <tr class="hover:bg-gray-50/50">
+                        <td class="px-5 py-2.5 font-mono text-xs text-gray-700">${esc(c.code)}</td>
+                        <td class="px-5 py-2.5">
+                            ${c.used_by
+                                ? '<span class="inline-block px-2 py-0.5 text-xs rounded-full bg-gray-100 text-gray-500">已使用</span>'
+                                : '<span class="inline-block px-2 py-0.5 text-xs rounded-full bg-green-50 text-green-600">未使用</span>'}
+                        </td>
+                        <td class="px-5 py-2.5 text-gray-500">${esc(c.created_by)}</td>
+                        <td class="px-5 py-2.5 text-gray-500">${c.used_by ? esc(c.used_by.substring(0, 8)) + '...' : '-'}</td>
+                        <td class="px-5 py-2.5 text-gray-400 text-xs">${formatTime(c.created_at)}</td>
+                    </tr>
+                `).join('');
+            } catch {}
+        }
+
+        async function loadUsers() {
+            try {
+                const res = await fetch(`${BASE}/api/users`);
+                if (!res.ok) return;
+                const users = await res.json();
+                const tbody = document.getElementById('users-tbody');
+                if (users.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="px-5 py-8 text-center text-gray-300">暂无用户</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = users.map(u => `
+                    <tr class="hover:bg-gray-50/50 ${u.is_banned ? 'opacity-50' : ''}">
+                        <td class="px-5 py-2.5 font-mono text-xs text-gray-700" title="${esc(u.id)}">${esc(u.id.substring(0, 8))}...</td>
+                        <td class="px-5 py-2.5 font-mono text-xs text-gray-500">${esc(u.invite_code)}</td>
+                        <td class="px-5 py-2.5 text-gray-400 text-xs">${formatTime(u.created_at)}</td>
+                        <td class="px-5 py-2.5 text-gray-400 text-xs">${u.last_active_at ? formatTime(u.last_active_at) : '-'}</td>
+                        <td class="px-5 py-2.5">
+                            ${u.llm_api_key
+                                ? '<span class="inline-block px-2 py-0.5 text-xs rounded-full bg-brand-50 text-brand-600">已配置</span>'
+                                : '<span class="text-gray-300 text-xs">-</span>'}
+                        </td>
+                        <td class="px-5 py-2.5">
+                            <div class="flex gap-2">
+                                ${u.is_banned
+                                    ? `<button onclick="unbanUser('${esc(u.id)}')" class="px-2.5 py-1 text-xs rounded-lg bg-green-50 text-green-600 hover:bg-green-100 transition-colors">解封</button>`
+                                    : `<button onclick="banUser('${esc(u.id)}')" class="px-2.5 py-1 text-xs rounded-lg bg-yellow-50 text-yellow-600 hover:bg-yellow-100 transition-colors">封禁</button>`}
+                                <button onclick="deleteUser('${esc(u.id)}')" class="px-2.5 py-1 text-xs rounded-lg bg-red-50 text-red-500 hover:bg-red-100 transition-colors">删除</button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch {}
+        }
+
+        // ── Actions ──
+        async function generateCodes() {
+            const count = parseInt(document.getElementById('code-count').value) || 5;
+            try {
+                const res = await fetch(`${BASE}/api/codes/generate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ count }),
+                });
+                if (!res.ok) return;
+                const data = await res.json();
+                generatedCodes = data.codes;
+                const listEl = document.getElementById('generated-list');
+                listEl.textContent = generatedCodes.join('\n');
+                document.getElementById('generated-codes').classList.remove('hidden');
+                await loadCodes();
+            } catch {}
+        }
+
+        function copyAllCodes() {
+            navigator.clipboard.writeText(generatedCodes.join('\n')).then(() => {
+                const btn = event.target;
+                btn.textContent = '已复制';
+                setTimeout(() => { btn.textContent = '复制全部'; }, 1500);
+            });
+        }
+
+        function closeGenerated() {
+            document.getElementById('generated-codes').classList.add('hidden');
+        }
+
+        async function loadNotifications() {
+            try {
+                const res = await fetch(`${BASE}/api/notify`);
+                if (!res.ok) return;
+                const list = await res.json();
+                const el = document.getElementById('notify-list');
+                if (list.length === 0) {
+                    el.innerHTML = '<div class="px-5 py-4 text-center text-gray-300 text-sm">暂无通知</div>';
+                    return;
+                }
+                el.innerHTML = list.map(n => `
+                    <div class="px-5 py-3 flex items-start justify-between gap-3 hover:bg-gray-50/50">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm font-medium text-gray-800">${esc(n.title)}</span>
+                                <span class="text-xs text-gray-400">${formatTime(n.created_at)}</span>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-0.5 truncate">${esc(n.content)}</p>
+                        </div>
+                        <button onclick="deleteNotify(${n.id})" class="shrink-0 px-2.5 py-1 text-xs rounded-lg bg-red-50 text-red-500 hover:bg-red-100 transition-colors">删除</button>
+                    </div>
+                `).join('');
+            } catch {}
+        }
+
+        async function deleteNotify(id) {
+            if (!confirm('确定要删除这条通知吗？')) return;
+            try {
+                const res = await fetch(`${BASE}/api/notify/${id}/delete`, { method: 'POST' });
+                if (res.ok) await loadNotifications();
+            } catch {}
+        }
+
+        async function sendNotify() {
+            const title = document.getElementById('notify-title').value.trim();
+            const content = document.getElementById('notify-content').value.trim();
+            if (!title || !content) return;
+            const btn = document.getElementById('notify-btn');
+            const resultEl = document.getElementById('notify-result');
+            btn.disabled = true;
+            btn.textContent = '发送中...';
+            try {
+                const res = await fetch(`${BASE}/api/notify`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, content }),
+                });
+                if (res.ok) {
+                    document.getElementById('notify-title').value = '';
+                    document.getElementById('notify-content').value = '';
+                    resultEl.textContent = '通知已发送';
+                    resultEl.className = 'text-sm text-green-600';
+                    resultEl.classList.remove('hidden');
+                    setTimeout(() => resultEl.classList.add('hidden'), 3000);
+                    await loadNotifications();
+                } else {
+                    const data = await res.json();
+                    resultEl.textContent = data.error || '发送失败';
+                    resultEl.className = 'text-sm text-red-500';
+                    resultEl.classList.remove('hidden');
+                }
+            } catch {
+                resultEl.textContent = '网络错误';
+                resultEl.className = 'text-sm text-red-500';
+                resultEl.classList.remove('hidden');
+            }
+            btn.disabled = false;
+            btn.textContent = '发送通知';
+        }
+
+        async function banUser(id) {
+            if (!confirm('确定要封禁该用户吗？')) return;
+            try {
+                const res = await fetch(`${BASE}/api/users/${id}/ban`, { method: 'POST' });
+                if (res.ok) await loadAll();
+            } catch {}
+        }
+
+        async function unbanUser(id) {
+            if (!confirm('确定要解封该用户吗？')) return;
+            try {
+                const res = await fetch(`${BASE}/api/users/${id}/unban`, { method: 'POST' });
+                if (res.ok) await loadAll();
+            } catch {}
+        }
+
+        async function deleteUser(id) {
+            if (!confirm('确定要删除该用户吗？此操作不可恢复！')) return;
+            try {
+                const res = await fetch(`${BASE}/api/users/${id}/delete`, { method: 'POST' });
+                if (res.ok) await loadAll();
+            } catch {}
+        }
+
+        // ── Helpers ──
+        function esc(str) {
+            if (!str) return '';
+            const d = document.createElement('div');
+            d.textContent = str;
+            return d.innerHTML;
+        }
+
+        function formatTime(iso) {
+            if (!iso) return '-';
+            try {
+                const d = new Date(iso);
+                if (isNaN(d.getTime())) return iso;
+                const pad = n => String(n).padStart(2, '0');
+                return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+            } catch {
+                return iso;
+            }
+        }
+    </script>
+</body>
+</html>

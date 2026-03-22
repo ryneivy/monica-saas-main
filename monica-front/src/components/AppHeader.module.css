@@ -1,0 +1,30 @@
+.header {
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  border-bottom: 2px dashed rgba(249, 168, 212, 0.4);
+  background: var(--bg-phone);
+}
+
+.backBtn {
+  background: none;
+  border: none;
+  font-family: var(--font-handwritten);
+  font-size: 15px;
+  color: var(--accent);
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+.title {
+  flex: 1;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.spacer {
+  width: 60px;
+}

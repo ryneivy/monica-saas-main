@@ -1,0 +1,176 @@
+.container {
+  padding: 16px;
+  font-family: var(--font-handwritten);
+}
+
+.section {
+  margin-bottom: 24px;
+}
+
+.sectionTitle {
+  font-size: 18px;
+  color: var(--text-primary);
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px dashed var(--pink-200);
+}
+
+/* Radio card */
+.radioCard {
+  display: block;
+  padding: 12px;
+  margin-bottom: 10px;
+  border: 2px dashed var(--pink-200);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.radioCard:has(.radioChecked) {
+  border-color: var(--accent);
+  background: rgba(236, 72, 153, 0.04);
+}
+
+.radioRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.radio {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--pink-200);
+  flex-shrink: 0;
+  position: relative;
+  transition: border-color 0.2s;
+}
+
+.radioChecked {
+  border-color: var(--accent);
+}
+
+.radioChecked::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.radioLabel {
+  font-size: 15px;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.radioDesc {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* Quota area inside free card */
+.quotaArea {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--pink-200);
+}
+
+.quota {
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.quotaBar {
+  height: 6px;
+  background: var(--pink-100);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.quotaFill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--purple-400));
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+/* Custom config area */
+.customArea {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--pink-200);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 2px dashed var(--pink-200);
+  border-radius: 10px;
+  font-size: 13px;
+  font-family: var(--font-body);
+  outline: none;
+  background: white;
+}
+
+.input:focus {
+  border-color: var(--accent);
+}
+
+.saveBtn {
+  width: 100%;
+  margin-top: 14px;
+  padding: 12px 0;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-family: var(--font-handwritten);
+  cursor: pointer;
+}
+
+.saveBtn:disabled {
+  background: var(--pink-200);
+}
+
+.danger {
+  padding: 16px;
+  background: rgba(244, 63, 94, 0.05);
+  border: 2px dashed rgba(244, 63, 94, 0.3);
+  border-radius: 12px;
+}
+
+.danger .sectionTitle {
+  color: #f43f5e;
+  border-bottom-color: rgba(244, 63, 94, 0.3);
+}
+
+.dangerText {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+}
+
+.resetBtn {
+  width: 100%;
+  padding: 10px 0;
+  background: white;
+  color: #f43f5e;
+  border: 2px solid #f43f5e;
+  border-radius: 10px;
+  font-size: 15px;
+  font-family: var(--font-handwritten);
+  cursor: pointer;
+}
